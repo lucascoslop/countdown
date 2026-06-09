@@ -3,161 +3,205 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>⏱ Agenda Prep</title>
+<title>Agenda Prep — Loft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* ─── TOKENS COPAN ─── */
 :root {
-  --bg:      #0a0a12;
-  --surface: #111120;
-  --surf2:   #191928;
-  --border:  rgba(255 255 255 / 0.07);
-  --bhi:     rgba(255 255 255 / 0.15);
-  --text:    #eeeef6;
-  --muted:   rgba(238 238 246 / 0.42);
-  --acc:     #9b59f5;
-  --acc2:    #e040a0;
-  --danger:  #f05050;
-  --ease:    0.25s cubic-bezier(0.4,0,0.2,1);
-  --r:       14px;
+  --bg:       #12171b;
+  --surface:  #191f23;
+  --surf2:    #21272b;
+  --border:   rgba(221,225,230,0.1);
+  --bhi:      rgba(221,225,230,0.2);
+  --text:     #f2f4f8;
+  --muted:    #697077;
+  --muted-hi: #a2a9b0;
+  --orange:   #f56738;
+  --orange-d: #d94616;
+  --green:    #20a483;
+  --green-d:  #177360;
+  --danger:   #ce4242;
+  --ease:     0.2s cubic-bezier(0.4,0,0.2,1);
+  --r-card:   12px;
+  --r-btn:    8px;
+  --r-input:  8px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { height: 100%; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   overflow: hidden;
 }
 
-/* ── BACKGROUND ── */
+/* ─── AMBIENT GLOW ─── */
 .canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .orb {
-  position: absolute; border-radius: 50%; filter: blur(110px);
-  animation: drift 16s ease-in-out infinite;
+  position: absolute; border-radius: 50%; filter: blur(120px);
+  animation: drift 18s ease-in-out infinite;
 }
-.o1 { width: 520px; height: 520px; background: var(--acc);  opacity: .1; top: -130px; left: -130px; animation-delay: 0s; }
-.o2 { width: 380px; height: 380px; background: var(--acc2); opacity: .08; bottom: -90px; right: -90px; animation-delay: 6s; }
-.o3 { width: 260px; height: 260px; background: #3b82f6;     opacity: .07; top: 45%; left: 52%; animation-delay: 11s; }
+.o1 { width: 480px; height: 480px; background: #f56738; opacity: .07; top: -140px; left: -120px; animation-delay: 0s; }
+.o2 { width: 360px; height: 360px; background: #20a483; opacity: .06; bottom: -100px; right: -80px; animation-delay: 7s; }
 
 @keyframes drift {
-  0%,100% { transform: translate(0,0) scale(1); }
-  30%      { transform: translate(35px,-25px) scale(1.05); }
-  70%      { transform: translate(-22px,22px) scale(0.94); }
+  0%,100% { transform: translate(0,0); }
+  40%      { transform: translate(30px,-20px); }
+  70%      { transform: translate(-18px,18px); }
 }
 
-/* ── LAYOUT ── */
-.app { position: relative; z-index: 1; width: min(460px, 100vw - 28px); padding: 8px 0 28px; }
+/* ─── TOPBAR ─── */
+.topbar {
+  position: relative; z-index: 10;
+  width: 100%; padding: 16px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.logo {
+  font-size: 20px; font-weight: 800; color: var(--orange);
+  letter-spacing: -1px; line-height: 1;
+}
+.logo-sep { color: var(--border); margin: 0 8px; font-weight: 300; font-size: 18px; }
+.logo-product { font-size: 13px; font-weight: 500; color: var(--muted); }
+.topbar-right { font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: .04em; }
+
+/* ─── LAYOUT ─── */
+.app {
+  position: relative; z-index: 1;
+  width: min(460px, 100vw - 24px);
+  flex: 1;
+  padding: 28px 0 32px;
+}
+
 .screen { display: none; flex-direction: column; align-items: center; }
 .screen.active { display: flex; }
 
-/* ── SETUP ── */
-.eyebrow {
-  font-size: 10px; font-weight: 700; letter-spacing: .18em;
-  text-transform: uppercase; color: var(--muted);
-  margin: 24px 0 32px;
-}
-.headline {
-  font-size: 26px; font-weight: 800; text-align: center; line-height: 1.25;
-  margin-bottom: 6px;
-  background: linear-gradient(130deg, var(--text) 35%, rgba(238 238 246 / .5) 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
-.tagline { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 24px; }
-
-.panel {
-  width: 100%; background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--r); padding: 18px 20px; margin-bottom: 10px;
-}
-.p-label {
-  font-size: 10px; font-weight: 700; letter-spacing: .14em;
-  text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+/* ─── SECTION LABEL (Copan pattern) ─── */
+.sec-label {
+  font-size: 10px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .6px;
+  margin-bottom: 12px;
 }
 
-/* Duration picker */
+/* ─── PAGE HEADER ─── */
+.page-title {
+  font-size: 24px; font-weight: 700; color: var(--text);
+  text-align: center; line-height: 1.25; margin-bottom: 4px;
+}
+.page-sub {
+  font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 24px;
+}
+
+/* ─── CARD ─── */
+.card {
+  width: 100%; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--r-card);
+  padding: 18px 20px; margin-bottom: 10px;
+}
+
+/* ─── DURATION PICKER ─── */
 .picker { display: flex; align-items: center; justify-content: center; gap: 20px; }
 .stepper {
-  width: 38px; height: 38px; border-radius: 50%;
-  border: 1px solid var(--border); background: var(--surf2);
-  color: var(--text); font-size: 18px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1.5px solid var(--border); background: var(--surf2);
+  color: var(--text); font-size: 18px; font-weight: 500; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
   transition: var(--ease); user-select: none; flex-shrink: 0;
+  font-family: inherit;
 }
-.stepper:hover { border-color: var(--bhi); background: rgba(255 255 255 / .06); }
+.stepper:hover  { border-color: var(--bhi); background: rgba(255,255,255,0.05); }
 .stepper:active { transform: scale(.92); }
 
 .pval { text-align: center; min-width: 90px; }
 .pnum {
-  font-size: 56px; font-weight: 800; letter-spacing: -3px;
-  line-height: 1; font-variant-numeric: tabular-nums;
+  font-size: 52px; font-weight: 800; letter-spacing: -3px;
+  line-height: 1; font-variant-numeric: tabular-nums; color: var(--text);
 }
-.punit { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.punit { font-size: 12px; color: var(--muted); margin-top: 3px; font-weight: 500; }
 
-/* Playlists */
+/* ─── PLAYLIST GRID ─── */
 .pl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .pl-btn {
   background: var(--surf2); border: 1.5px solid var(--border); border-radius: 10px;
-  padding: 11px 12px; cursor: pointer; transition: var(--ease);
-  text-align: left; color: var(--text); outline: none;
+  padding: 12px; cursor: pointer; transition: var(--ease);
+  text-align: left; color: var(--text); outline: none; font-family: inherit;
 }
-.pl-btn:hover  { border-color: var(--bhi); background: rgba(255 255 255 / .05); }
-.pl-btn.on     { border-color: var(--acc); background: rgba(155 89 245 / .1); }
-.pl-btn:active { transform: scale(.97); }
-.pe  { font-size: 20px; margin-bottom: 5px; }
-.pn  { font-size: 12px; font-weight: 600; }
-.ps  { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.pl-btn:hover  { border-color: var(--bhi); background: rgba(255,255,255,0.04); }
+.pl-btn.on     { border-color: var(--orange); background: rgba(245,103,56,.1); }
+.pl-btn:active { transform: scale(.98); }
 
+.pe { font-size: 20px; margin-bottom: 5px; }
+.pn { font-size: 12px; font-weight: 600; color: var(--text); }
+.ps { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+/* ─── SEPARATOR ─── */
 .sep {
   display: flex; align-items: center; gap: 10px;
-  font-size: 10px; color: var(--muted); margin: 10px 0;
+  font-size: 10px; color: var(--muted); font-weight: 500;
+  margin: 10px 0;
 }
-.sep::before, .sep::after { content:''; flex:1; height:1px; background: var(--border); }
+.sep::before, .sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
+/* ─── INPUT ─── */
 .url-inp {
-  width: 100%; background: var(--surf2); border: 1px solid var(--border);
-  border-radius: 9px; padding: 10px 12px; font-size: 13px;
-  color: var(--text); outline: none; transition: var(--ease);
+  width: 100%; background: var(--surf2); border: 1.5px solid var(--border);
+  border-radius: var(--r-input); padding: 10px 12px;
+  font-size: 13px; color: var(--text); outline: none;
+  transition: var(--ease); font-family: inherit;
 }
-.url-inp::placeholder { color: rgba(255 255 255 / .2); font-size: 12px; }
-.url-inp:focus { border-color: rgba(155 89 245 / .55); background: rgba(155 89 245 / .04); }
+.url-inp::placeholder { color: var(--muted); font-size: 12px; }
+.url-inp:focus { border-color: var(--orange); background: rgba(245,103,56,.04); }
 
-.btn-go {
-  width: 100%; padding: 14px;
-  background: linear-gradient(135deg, var(--acc), var(--acc2));
-  border: none; border-radius: 12px; color: #fff;
-  font-size: 15px; font-weight: 700; letter-spacing: .02em;
+/* ─── PRIMARY BUTTON ─── */
+.btn-primary {
+  width: 100%; padding: 13px;
+  background: var(--orange); border: none; border-radius: var(--r-btn);
+  color: #fff; font-size: 15px; font-weight: 700; font-family: inherit;
   cursor: pointer; transition: var(--ease); margin-top: 4px;
 }
-.btn-go:hover {
-  opacity: .9; transform: translateY(-1px);
-  box-shadow: 0 8px 28px rgba(155 89 245 / .4);
-}
-.btn-go:active { transform: translateY(0); }
+.btn-primary:hover  { background: var(--orange-d); }
+.btn-primary:active { transform: scale(.99); }
 
-/* ── COUNTDOWN ── */
+/* ─── KEYBOARD HINT ─── */
+.hint {
+  font-size: 11px; color: var(--muted); text-align: center;
+  margin-top: 12px; font-weight: 500;
+}
+kbd {
+  font-size: 10px; background: var(--surf2); border: 1px solid var(--border);
+  border-radius: 4px; padding: 1px 5px; font-family: inherit; color: var(--muted-hi);
+}
+
+/* ─── COUNTDOWN HEADER ─── */
 .cd-head {
   width: 100%; display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 36px; padding: 0 2px;
+  margin-bottom: 32px; padding: 0 2px;
 }
-.ghost {
+.btn-ghost {
   background: none; border: none; color: var(--muted); font-size: 13px;
-  cursor: pointer; display: flex; align-items: center; gap: 5px;
-  padding: 6px 0; transition: var(--ease);
+  font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 5px;
+  padding: 6px 0; transition: var(--ease); font-family: inherit;
 }
-.ghost:hover { color: var(--text); }
+.btn-ghost:hover { color: var(--text); }
 
-.music-pill {
+/* ─── MUSIC INDICATOR (Copan badge pattern) ─── */
+.music-badge {
   display: flex; align-items: center; gap: 8px;
-  background: rgba(155 89 245 / .12); border: 1px solid rgba(155 89 245 / .25);
-  border-radius: 99px; padding: 5px 12px; font-size: 12px; color: var(--text);
+  background: rgba(32,164,131,.12); border: 1px solid rgba(32,164,131,.28);
+  border-radius: 99px; padding: 5px 12px;
+  font-size: 12px; font-weight: 600; color: var(--green);
 }
-.wave { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+.wave { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
 .wb {
-  width: 2.5px; border-radius: 2px; background: var(--acc);
+  width: 2.5px; border-radius: 2px; background: var(--green);
   animation: wv .65s ease-in-out infinite alternate;
 }
 .wb:nth-child(1){animation-delay:0s}
@@ -165,40 +209,41 @@ body {
 .wb:nth-child(3){animation-delay:.3s}
 .wb:nth-child(4){animation-delay:.08s}
 @keyframes wv {
-  0% { height: 2px; opacity: .4; }
-  100% { height: 12px; opacity: 1; }
+  0%   { height: 2px; opacity: .4; }
+  100% { height: 11px; opacity: 1; }
 }
-.wave.off .wb { animation-play-state: paused; height: 6px; opacity: .4; }
+.wave.off .wb { animation-play-state: paused; height: 5px; opacity: .4; }
 
-/* Ring */
-.ring-wrap { position: relative; width: 248px; height: 248px; margin-bottom: 24px; flex-shrink: 0; }
+/* ─── PROGRESS RING ─── */
+.ring-wrap { position: relative; width: 244px; height: 244px; margin-bottom: 24px; }
 .ring-svg  { width: 100%; height: 100%; transform: rotate(-90deg); }
-.r-track   { fill: none; stroke: var(--border); stroke-width: 3; }
+.r-track   { fill: none; stroke: var(--border); stroke-width: 3.5; }
 .r-prog    {
-  fill: none; stroke: url(#rg); stroke-width: 3; stroke-linecap: round;
+  fill: none; stroke: url(#rg); stroke-width: 3.5; stroke-linecap: round;
   stroke-dasharray: 534.07; /* 2π × 85 */
   transition: stroke-dashoffset 1s linear;
 }
-.ring-mid  {
+.ring-mid {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
 }
-.cd-time   {
-  font-size: 64px; font-weight: 800; letter-spacing: -4px;
-  line-height: 1; font-variant-numeric: tabular-nums;
+.cd-time {
+  font-size: 62px; font-weight: 800; letter-spacing: -4px;
+  line-height: 1; font-variant-numeric: tabular-nums; color: var(--text);
 }
-.cd-time.hot {
-  background: linear-gradient(135deg, var(--danger), #ff8800);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+.cd-time.hot { color: var(--danger); }
+.cd-status {
+  font-size: 10px; font-weight: 700; letter-spacing: .1em;
+  color: var(--muted); text-transform: uppercase;
 }
-.cd-status { font-size: 11px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
 
-/* Controls */
+/* ─── CONTROLS ─── */
 .ctrl-row { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-.ctrl-sm  {
+
+.ctrl-sm {
   width: 44px; height: 44px; border-radius: 50%;
-  border: 1px solid var(--border); background: var(--surface);
-  color: var(--muted); font-size: 11px; font-weight: 700;
+  border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--muted); font-size: 11px; font-weight: 700; font-family: inherit;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
   transition: var(--ease);
 }
@@ -206,76 +251,107 @@ body {
 .ctrl-sm svg   { width: 15px; height: 15px; }
 
 .ctrl-main {
-  width: 64px; height: 64px; border-radius: 50%; border: none;
-  background: linear-gradient(135deg, var(--acc), var(--acc2));
-  color: #fff; font-size: 20px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
+  width: 62px; height: 62px; border-radius: 50%; border: none;
+  background: var(--orange); color: #fff; font-size: 20px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
   transition: var(--ease);
-  box-shadow: 0 4px 20px rgba(155 89 245 / .45);
+  box-shadow: 0 4px 16px rgba(245,103,56,.45);
 }
-.ctrl-main:hover  { transform: scale(1.07); box-shadow: 0 8px 30px rgba(155 89 245 / .6); }
+.ctrl-main:hover  { background: var(--orange-d); box-shadow: 0 6px 22px rgba(245,103,56,.55); }
 .ctrl-main:active { transform: scale(.95); }
 
-/* Progress bar */
+/* ─── PROGRESS BAR ─── */
 .pbar { width: 100%; height: 2px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
-.pbar-fill { height: 100%; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width 1s linear; }
+.pbar-fill { height: 100%; background: var(--orange); transition: width 1s linear; }
 
-/* Music player embed */
+/* ─── VOLUME CONTROL ─── */
+.vol-row {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; margin-bottom: 14px;
+}
+.vol-icon { font-size: 14px; color: var(--muted); flex-shrink: 0; line-height: 1; }
+.vol-slider {
+  flex: 1; height: 3px; -webkit-appearance: none; appearance: none;
+  background: var(--border); border-radius: 99px; cursor: pointer; outline: none;
+}
+.vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--orange); cursor: pointer;
+  box-shadow: 0 1px 4px rgba(245,103,56,.4);
+}
+.vol-slider::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%; background: var(--orange);
+  border: none; cursor: pointer;
+}
+
+/* ─── MUSIC PLAYER EMBED ─── */
 .player-wrap {
-  width: 100%; border-radius: 12px; overflow: hidden;
-  opacity: 0; max-height: 0; transition: opacity .5s ease, max-height .5s ease;
+  width: 100%; border-radius: var(--r-card); overflow: hidden;
+  opacity: 0; max-height: 0;
+  transition: opacity .5s ease, max-height .5s ease;
 }
 .player-wrap.show { opacity: 1; max-height: 180px; }
-.player-wrap iframe { display: block; border-radius: 12px; }
+.player-wrap iframe { display: block; border-radius: var(--r-card); }
 
-/* Hidden YouTube */
+/* ─── SPOTIFY LOGIN NOTE ─── */
+.spotify-note {
+  font-size: 11px; color: var(--muted); text-align: center;
+  margin-top: 8px; display: none;
+}
+.spotify-note a { color: var(--orange); text-decoration: none; font-weight: 600; }
+.spotify-note a:hover { text-decoration: underline; }
+
+/* ─── HIDDEN YOUTUBE ─── */
 .yt-hidden { position: fixed; bottom: -210px; left: -210px; width: 160px; height: 90px; pointer-events: none; opacity: 0; }
 
-/* ── FINISHED ── */
-.fin-emoji  { font-size: 56px; margin-bottom: 20px; animation: popIn .4s cubic-bezier(.34,1.56,.64,1) both; }
+/* ─── FINISH SCREEN ─── */
+.fin-wrap {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-card); padding: 40px 32px;
+  width: 100%; text-align: center;
+  box-shadow: 0 4px 24px rgba(0,0,0,.3);
+}
+.fin-emoji  { font-size: 52px; margin-bottom: 16px; display: block; animation: popIn .4s cubic-bezier(.34,1.56,.64,1) both; }
 @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.fin-title  {
-  font-size: 30px; font-weight: 800; text-align: center; margin-bottom: 8px;
-  background: linear-gradient(135deg, var(--acc), var(--acc2));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
-.fin-sub    { font-size: 15px; color: var(--muted); text-align: center; margin-bottom: 32px; }
-
-/* ── KEYBOARD HINT ── */
-.hint {
-  font-size: 10px; color: var(--muted); text-align: center;
-  margin-top: 14px; letter-spacing: .05em;
-}
-kbd {
-  font-size: 9px; background: var(--surf2); border: 1px solid var(--border);
-  border-radius: 4px; padding: 1px 5px; font-family: inherit; color: var(--text);
-}
+.fin-title  { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.fin-sub    { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+.fin-line   { height: 1px; background: var(--border); margin: 0 0 28px; }
 
 @media (max-width: 480px) {
   .ring-wrap { width: 220px; height: 220px; }
-  .cd-time   { font-size: 56px; }
-  .headline  { font-size: 22px; }
+  .cd-time   { font-size: 54px; }
+  .page-title{ font-size: 20px; }
 }
 </style>
 </head>
 <body>
 
+<!-- Ambient background -->
 <div class="canvas" aria-hidden="true">
   <div class="orb o1"></div>
   <div class="orb o2"></div>
-  <div class="orb o3"></div>
+</div>
+
+<!-- Topbar com identidade Loft -->
+<div class="topbar">
+  <div style="display:flex;align-items:center">
+    <span class="logo">loft</span>
+    <span class="logo-sep">|</span>
+    <span class="logo-product">Agenda Prep</span>
+  </div>
+  <div class="topbar-right">Fiança Aluguel</div>
 </div>
 
 <div class="app">
 
   <!-- ── SETUP ── -->
   <div id="scr-setup" class="screen active">
-    <div class="eyebrow">Agenda Prep</div>
-    <h1 class="headline">Eleve o astral.<br>Prepare-se para começar.</h1>
-    <p class="tagline">Configure o tempo e escolha a trilha sonora</p>
+    <h1 class="page-title" style="margin-top:8px">Configure a contagem</h1>
+    <p class="page-sub">Defina o tempo e a trilha sonora antes de começar</p>
 
-    <div class="panel">
-      <div class="p-label">Duração</div>
+    <!-- Duration -->
+    <div class="card">
+      <div class="sec-label">Duração</div>
       <div class="picker">
         <button class="stepper" onclick="step(-1)" aria-label="Diminuir 1 minuto">−</button>
         <div class="pval">
@@ -286,8 +362,9 @@ kbd {
       </div>
     </div>
 
-    <div class="panel">
-      <div class="p-label">Trilha sonora</div>
+    <!-- Music -->
+    <div class="card">
+      <div class="sec-label">Trilha sonora</div>
       <div class="pl-grid">
         <button class="pl-btn on" data-pid="lofi" onclick="pickPl(this)">
           <div class="pe">🎵</div>
@@ -307,7 +384,7 @@ kbd {
         <button class="pl-btn" data-pid="brasil" onclick="pickPl(this)">
           <div class="pe">🇧🇷</div>
           <div class="pn">Brasil</div>
-          <div class="ps">Funk & pagode</div>
+          <div class="ps">Funk &amp; pagode</div>
         </button>
       </div>
       <div class="sep">ou cole um link</div>
@@ -320,15 +397,15 @@ kbd {
       />
     </div>
 
-    <button class="btn-go" onclick="go()">▶ Iniciar contagem</button>
+    <button class="btn-primary" onclick="go()">▶ Iniciar contagem</button>
     <div class="hint"><kbd>↑↓</kbd> ajusta tempo &nbsp;·&nbsp; <kbd>Enter</kbd> inicia</div>
   </div>
 
   <!-- ── COUNTDOWN ── -->
   <div id="scr-cd" class="screen">
     <div class="cd-head">
-      <button class="ghost" onclick="back()">← Editar</button>
-      <div class="music-pill">
+      <button class="btn-ghost" onclick="back()">← Editar</button>
+      <div class="music-badge">
         <div class="wave" id="wave">
           <div class="wb"></div>
           <div class="wb"></div>
@@ -342,9 +419,10 @@ kbd {
     <div class="ring-wrap" role="progressbar" aria-live="polite">
       <svg class="ring-svg" viewBox="0 0 200 200">
         <defs>
+          <!-- Gradiente orange → green: cores da Loft -->
           <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#9b59f5"/>
-            <stop offset="100%" stop-color="#e040a0"/>
+            <stop offset="0%" stop-color="#f56738"/>
+            <stop offset="100%" stop-color="#20a483"/>
           </linearGradient>
         </defs>
         <circle class="r-track" cx="100" cy="100" r="85"/>
@@ -369,16 +447,29 @@ kbd {
 
     <div class="pbar"><div class="pbar-fill" id="pbar-fill" style="width:100%"></div></div>
 
+    <div class="vol-row">
+      <span class="vol-icon">🔈</span>
+      <input type="range" id="vol-slider" class="vol-slider" min="0" max="100" value="80" oninput="setVol(this.value)" aria-label="Volume">
+      <span class="vol-icon">🔊</span>
+    </div>
+
     <div class="player-wrap" id="player-wrap"></div>
-    <div class="hint" style="margin-top:12px"><kbd>Espaço</kbd> pausa &nbsp;·&nbsp; <kbd>+</kbd> +1min &nbsp;·&nbsp; <kbd>R</kbd> reinicia &nbsp;·&nbsp; <kbd>Esc</kbd> editar</div>
+    <div class="spotify-note" id="spotify-note">
+      Músicas completas requerem Spotify Premium ·
+      <a href="https://open.spotify.com" target="_blank" rel="noopener">Abrir Spotify →</a>
+    </div>
+    <div class="hint" style="margin-top:10px"><kbd>Espaço</kbd> pausa &nbsp;·&nbsp; <kbd>+</kbd> +1min &nbsp;·&nbsp; <kbd>R</kbd> reinicia &nbsp;·&nbsp; <kbd>Esc</kbd> editar</div>
   </div>
 
   <!-- ── FINISHED ── -->
   <div id="scr-fin" class="screen">
-    <div class="fin-emoji" id="fin-emoji">🎉</div>
-    <div class="fin-title">Hora de arrasar!</div>
-    <p class="fin-sub">O tempo acabou. O palco é seu. ✨</p>
-    <button class="btn-go" style="max-width:240px" onclick="reset()">↺ Novo countdown</button>
+    <div class="fin-wrap">
+      <span class="fin-emoji" id="fin-emoji">🎉</span>
+      <div class="fin-title">Hora de arrasar!</div>
+      <p class="fin-sub">O tempo acabou. O palco é seu.</p>
+      <div class="fin-line"></div>
+      <button class="btn-primary" style="max-width:240px;margin:0 auto;display:block" onclick="reset()">↺ Novo countdown</button>
+    </div>
   </div>
 
 </div>
@@ -388,7 +479,6 @@ kbd {
 
 <script>
 // ─── PLAYLISTS ────────────────────────────────────────────────────────────────
-// Spotify editorial playlists (stable IDs from Spotify)
 const PL = {
   lofi:   { name: 'Lo-fi Beats',  type: 'spotify', sid: '37i9dQZF1DX4sWSpwq3LiO' },
   happy:  { name: 'Happy Hits',   type: 'spotify', sid: '37i9dQZF1DXdPec7aLTmlC' },
@@ -402,6 +492,7 @@ let totalSec, remSec;
 let ticker = null;
 let isPaused = false;
 let ytPlayer = null, ytLoaded = false;
+let spController = null, spAPI = null;
 
 // ─── URL PARAMS ───────────────────────────────────────────────────────────────
 (function() {
@@ -452,7 +543,7 @@ function go() {
   totalSec = dur * 60;
   remSec   = totalSec;
   isPaused = false;
-  document.getElementById('btn-pp').textContent   = '⏸';
+  document.getElementById('btn-pp').textContent    = '⏸';
   document.getElementById('cd-status').textContent = 'restantes';
   document.getElementById('wave').classList.remove('off');
   show('scr-cd');
@@ -470,8 +561,8 @@ function tick() {
 }
 
 function render() {
-  const m = Math.floor(remSec / 60);
-  const s = remSec % 60;
+  const m  = Math.floor(remSec / 60);
+  const s  = remSec % 60;
   const el = document.getElementById('cd-time');
   el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   el.className   = 'cd-time' + (remSec <= 60 && remSec > 0 ? ' hot' : '');
@@ -492,18 +583,24 @@ function togglePause() {
   if (isPaused) {
     btn.textContent = '▶'; wave.classList.add('off'); status.textContent = 'pausado';
     if (ytPlayer?.pauseVideo) ytPlayer.pauseVideo();
+    if (spController?.pause) spController.pause();
   } else {
     btn.textContent = '⏸'; wave.classList.remove('off'); status.textContent = 'restantes';
     if (ytPlayer?.playVideo) ytPlayer.playVideo();
+    if (spController?.play) spController.play();
   }
 }
 
-function addMin() {
-  totalSec += 60; remSec += 60; render();
+function setVol(v) {
+  const pct = parseInt(v, 10);
+  if (ytPlayer?.setVolume) ytPlayer.setVolume(pct);
+  if (spController?.setVolume) spController.setVolume(pct / 100);
 }
 
+function addMin() { totalSec += 60; remSec += 60; render(); }
+
 function restart() {
-  remSec   = totalSec; isPaused = false;
+  remSec = totalSec; isPaused = false;
   document.getElementById('btn-pp').textContent    = '⏸';
   document.getElementById('cd-status').textContent = 'restantes';
   document.getElementById('wave').classList.remove('off');
@@ -513,12 +610,7 @@ function restart() {
   if (ytPlayer?.playVideo) ytPlayer.playVideo();
 }
 
-function back() {
-  clearInterval(ticker);
-  destroyMusic();
-  show('scr-setup');
-}
-
+function back()  { clearInterval(ticker); destroyMusic(); show('scr-setup'); }
 function reset() { back(); }
 
 // ─── FINISH ──────────────────────────────────────────────────────────────────
@@ -526,10 +618,8 @@ function finish() {
   const emojis = ['🎉', '🚀', '✨', '🎯', '💪', '🔥', '⭐', '🏆'];
   const el = document.getElementById('fin-emoji');
   el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-  // reset animation
   el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
 
-  // Chime (ascending notes)
   try {
     const ac = new (window.AudioContext || window.webkitAudioContext)();
     [528, 660, 792, 1056].forEach((freq, i) => {
@@ -550,45 +640,70 @@ function finish() {
 // ─── MUSIC ───────────────────────────────────────────────────────────────────
 function launchMusic() {
   const wrap = document.getElementById('player-wrap');
-  let name = '';
+  const note = document.getElementById('spotify-note');
+  let name = '', isSpotify = false;
 
   if (custUrl) {
     const ytParsed = parseYouTube(custUrl);
     if (ytParsed) {
       name = 'YouTube'; wrap.innerHTML = ''; wrap.classList.remove('show');
+      note.style.display = 'none';
       initYT(ytParsed);
     } else {
       const sp = parseSpotify(custUrl);
       if (sp) {
-        name = 'Spotify';
-        wrap.innerHTML = spotifyEmbed(sp.id, sp.type);
-        wrap.classList.add('show');
-      } else {
-        name = 'Música';
-      }
+        name = 'Spotify'; isSpotify = true;
+        initSpotify(`spotify:${sp.type}:${sp.id}`, wrap);
+      } else { name = 'Música'; }
     }
   } else if (selPl && PL[selPl]) {
-    const pl = PL[selPl]; name = pl.name;
-    wrap.innerHTML = spotifyEmbed(pl.sid, 'playlist');
-    wrap.classList.add('show');
+    const pl = PL[selPl]; name = pl.name; isSpotify = true;
+    initSpotify(`spotify:playlist:${pl.sid}`, wrap);
   }
 
   document.getElementById('music-name').textContent = name || 'Tocando';
+  note.style.display = isSpotify ? 'block' : 'none';
 }
 
 function destroyMusic() {
   const wrap = document.getElementById('player-wrap');
   wrap.innerHTML = ''; wrap.classList.remove('show');
+  document.getElementById('spotify-note').style.display = 'none';
   if (ytPlayer) { try { ytPlayer.destroy(); } catch(e) {} ytPlayer = null; }
+  spController = null;
 }
 
-function spotifyEmbed(id, type) {
-  return `<iframe
-    src="https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0&autoplay=1"
-    width="100%" height="152" frameborder="0"
-    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-    loading="eager"></iframe>`;
+// ─── SPOTIFY EMBED API ───────────────────────────────────────────────────────
+function initSpotify(uri, targetDiv) {
+  targetDiv.innerHTML = '';
+  if (!spAPI) { window._spPending = { uri, targetDiv }; return; }
+  _buildSpotify(uri, targetDiv);
 }
+
+function _buildSpotify(uri, targetDiv) {
+  spAPI.createController(targetDiv, { uri }, (controller) => {
+    spController = controller;
+    controller.play();
+    const vol = parseInt(document.getElementById('vol-slider').value, 10) / 100;
+    controller.setVolume(vol);
+    targetDiv.classList.add('show');
+  });
+}
+
+window.onSpotifyIframeApiReady = function(IFrameAPI) {
+  spAPI = IFrameAPI;
+  if (window._spPending) {
+    _buildSpotify(window._spPending.uri, window._spPending.targetDiv);
+    window._spPending = null;
+  }
+};
+
+(function() {
+  const s = document.createElement('script');
+  s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+  s.async = true;
+  document.head.appendChild(s);
+})();
 
 function parseYouTube(url) {
   for (const re of [/[?&]v=([A-Za-z0-9_-]{11})/, /youtu\.be\/([A-Za-z0-9_-]{11})/, /embed\/([A-Za-z0-9_-]{11})/]) {
@@ -604,7 +719,6 @@ function parseSpotify(url) {
   return m ? { type: m[1], id: m[2] } : null;
 }
 
-// YouTube IFrame API (only loaded if user pastes a YT URL)
 function initYT(parsed) {
   if (!ytLoaded) { window._ytPending = parsed; return; }
   _buildYT(parsed);
@@ -639,10 +753,10 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Enter')     go();
   }
   if (inCd) {
-    if (e.key === ' ')                       { e.preventDefault(); togglePause(); }
-    if (e.key === '+' || e.key === '=')      addMin();
-    if (e.key === 'r' || e.key === 'R')      restart();
-    if (e.key === 'Escape')                  back();
+    if (e.key === ' ')                  { e.preventDefault(); togglePause(); }
+    if (e.key === '+' || e.key === '=') addMin();
+    if (e.key === 'r' || e.key === 'R') restart();
+    if (e.key === 'Escape')             back();
   }
 });
 </script>
